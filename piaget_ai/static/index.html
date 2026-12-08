@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piaget AI – Como chegar ao Instituto Piaget</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+/* Paleta: rio Tejo (azul-petróleo), sinalética de paragem (amarelo), papel frio. */
+:root{
+  --fundo:#edf3f5; --papel:#ffffff; --tinta:#10222c; --suave:#566b77; --linha:#d2dee3;
+  --hero:#0d4a63; --hero-2:#0a3a4f; --sol:#ffc933; --sol-tinta:#1d1500; --selec:#fff6d9;
+  --campo:#ffffff; --campo-tinta:#10222c; --ok:#0f7a58; --aviso:#9a5a00; --erro:#b42318;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --c-pe:#2f8f5b; --c-carro:#d1432f; --c-bici:#7a4fc4; --c-bus:#1b6fa8; --c-comboio:#d9701c; --c-agua:#13859a;
+}
+@media (prefers-color-scheme:dark){:root{
+  --fundo:#0a1a22; --papel:#10262f; --tinta:#e8f1f4; --suave:#9db3be; --linha:#22414e;
+  --hero:#0a3446; --hero-2:#072734; --selec:#2c2a14; --campo:#0b2029; --campo-tinta:#e8f1f4;
+  --ok:#53d1a4; --aviso:#f0b35a; --erro:#ff9a8f;
+  --c-pe:#58c48a; --c-carro:#ff7d68; --c-bici:#b192f0; --c-bus:#5cb3ea; --c-comboio:#f0974f; --c-agua:#52c7dc;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.5 var(--sans);background:var(--fundo);color:var(--tinta);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+button,input{font:inherit}
+.oculto{display:none!important}
+
+/* ---------- cabeçalho com o formulário ---------- */
+.hero{background:linear-gradient(180deg,var(--hero),var(--hero-2));color:#fff;padding:14px 20px 26px}
+.hero-in{max-width:1140px;margin:0 auto}
+.marca{display:flex;align-items:center;gap:8px;font-weight:650;font-size:.95rem;opacity:.9}
+h1{font:600 clamp(2.1rem,6vw,3.2rem)/1.08 var(--serif);letter-spacing:-.01em;margin:22px 0 4px}
+#destino{margin:0 0 18px;font-size:1.05rem;opacity:.88;max-width:60ch}
+.abas{display:inline-flex;gap:4px;padding:4px;background:rgba(255,255,255,.12);border-radius:999px;flex-wrap:wrap}
+.abas button{border:0;background:transparent;color:#fff;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:550}
+.abas button:hover{background:rgba(255,255,255,.12)}
+.abas button.ativo{background:#fff;color:#0d4a63}
+.frase{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:18px;font-size:1.12rem}
+.frase .campo{flex:1 1 230px;min-width:0}
+input[type=text]{width:100%;padding:11px 14px;border-radius:12px;border:2px solid transparent;background:var(--campo);color:var(--campo-tinta)}
+input[type=text]::placeholder{color:#7d909a}
+input[type=text]:focus{border-color:var(--sol);outline:none}
+.btn-suave{border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;padding:9px 14px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.btn-suave:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.estado-linha{min-height:1.4em;margin:6px 0 0;font-size:.9rem;opacity:.9}
+.casa-linha{margin-top:12px;font-size:.98rem}
+.casa-linha button.link{border:0;background:none;color:var(--sol);text-decoration:underline;cursor:pointer;padding:0 4px}
+.casa-edicao{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.casa-edicao .campo{flex:1 1 230px}
+.modos{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.modos label{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.12);cursor:pointer}
+.modos label:has(input:checked){background:#fff;color:#0d4a63;font-weight:600}
+.modos input{accent-color:#0d4a63;width:16px;height:16px}
+.btn-principal{margin-top:20px;padding:13px 26px;border:0;border-radius:14px;background:var(--sol);color:var(--sol-tinta);font-weight:700;font-size:1.05rem;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn-principal:hover:not(:disabled){filter:brightness(1.05)} .btn-principal:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.btn-principal:disabled{opacity:.6;cursor:progress}
+.msg{margin-top:12px;padding:10px 14px;border-radius:12px;font-size:.95rem;background:rgba(255,255,255,.14)}
+.msg.erro{background:#fff1ef;color:#8e1d12} .msg.ok{background:rgba(255,255,255,.14);color:#fff}
+.demo{background:var(--sol);color:var(--sol-tinta);text-align:center;padding:6px 10px;font-weight:650;font-size:.9rem}
+
+/* ---------- corpo ---------- */
+main{max-width:1140px;margin:0 auto;padding:22px 20px 10px;display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:960px){main{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.lado{position:sticky;top:16px}}
+.vazio{padding:34px 6px;color:var(--suave);max-width:46ch}
+.vazio b{display:block;font:600 1.5rem/1.2 var(--serif);color:var(--tinta);margin-bottom:6px}
+.resumo{padding:0 4px 14px}
+.resumo-t{font:600 clamp(1.5rem,4vw,2rem)/1.15 var(--serif);margin:0}
+.sub{color:var(--suave);font-size:.92rem}
+.resumo .sub{margin:6px 0 0;font-size:1.02rem}
+
+.percurso{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px 16px;padding:18px 14px 18px 12px;border-top:1px solid var(--linha);border-left:5px solid transparent;cursor:pointer;background:var(--papel)}
+.percurso:first-of-type{border-top-left-radius:16px;border-top-right-radius:16px;border-top:0}
+.percurso:last-of-type{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+.percurso:hover{background:color-mix(in srgb,var(--papel) 88%,var(--sol))}
+.percurso.sel{background:var(--selec);border-left-color:var(--sol)}
+.dur{text-align:center;line-height:1}
+.dur .ico{display:block;font-size:1.5rem;margin-bottom:6px}
+.dur .num{font:600 2.4rem/1 var(--serif)} .dur .un{display:block;font-size:.8rem;color:var(--suave);margin-top:2px}
+.dur .num.longo{font-size:1.5rem}
+.cab{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.cab b{font-size:1.05rem}
+.selos{margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:6px}
+.selo{display:inline-block;font-size:.8rem;border:1px solid var(--linha);border-radius:999px;padding:1px 10px;color:var(--suave);background:var(--papel)}
+.selo.vivo{color:var(--ok);border-color:var(--ok)}
+.selo.rec{background:var(--sol);border-color:var(--sol);color:var(--sol-tinta);font-weight:650}
+
+/* linha do tempo dos passos */
+.passos{list-style:none;margin:10px 0 0;padding:0}
+.passos li{position:relative;padding:0 0 12px 24px;--cor:var(--c-pe)}
+.passos li::before{content:"";position:absolute;left:2px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--cor);box-shadow:0 0 0 3px var(--papel)}
+.percurso.sel .passos li::before{box-shadow:0 0 0 3px var(--selec)}
+.passos li::after{content:"";position:absolute;left:7px;top:19px;bottom:-4px;width:2px;background:var(--cor);opacity:.35}
+.passos li:last-child{padding-bottom:0} .passos li:last-child::after{display:none}
+.passos .m-carro{--cor:var(--c-carro)} .passos .m-bicicleta{--cor:var(--c-bici)}
+.passos .m-autocarro,.passos .m-outro_tp{--cor:var(--c-bus)} .passos .m-comboio,.passos .m-metro,.passos .m-eletrico_ligeiro{--cor:var(--c-comboio)} .passos .m-barco{--cor:var(--c-agua)}
+.passo-t{display:flex;justify-content:space-between;gap:10px}
+.passo-t span:last-child{color:var(--suave);white-space:nowrap;font-size:.9rem}
+.passo-s{font-size:.88rem;color:var(--suave)}
+details{margin-top:8px} summary{cursor:pointer;color:var(--c-bus);font-size:.92rem}
+.alerta{margin-top:8px;color:var(--aviso);font-size:.92rem}
+.nota{color:var(--suave);font-size:.85rem;margin-top:3px}
+.avisos .msg{background:var(--papel);border:1px solid var(--linha);color:var(--aviso);margin:10px 0 0}
+.esqueleto{height:96px;border-radius:14px;margin-bottom:10px;background:linear-gradient(90deg,var(--papel) 30%,var(--linha) 50%,var(--papel) 70%) 0 0/300% 100%;animation:brilho 1.3s linear infinite}
+@keyframes brilho{to{background-position:-300% 0}}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+.novo{animation:entra .35s ease-out}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+/* ---------- lado: mapa e conversa ---------- */
+#mapa{height:320px;border-radius:16px;overflow:hidden;background:var(--papel);border:1px solid var(--linha)}
+#mapa svg{width:100%;height:100%;display:block}
+.conversa{margin-top:18px;border-radius:16px;background:var(--papel);border:1px solid var(--linha);padding:14px}
+.conversa h2{font:600 1.25rem/1.2 var(--serif);margin:0 0 4px}
+.conversa .sub{margin:0 0 10px}
+.sugestoes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sugestoes button{font-size:.85rem;padding:5px 11px;border-radius:999px;border:1px solid var(--linha);background:var(--fundo);color:var(--tinta);cursor:pointer}
+.sugestoes button:hover{border-color:var(--c-bus)}
+#chat-log{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.bolha{padding:9px 13px;border-radius:16px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+.bolha.eu{align-self:flex-end;background:var(--hero);color:#fff;border-bottom-right-radius:4px}
+.bolha.ia{align-self:flex-start;background:var(--fundo);border-bottom-left-radius:4px}
+.bolha .sub{display:block;margin-top:4px;font-size:.8rem}
+.chat-linha{display:flex;gap:8px}
+.chat-linha input{border:1.5px solid var(--linha)} .chat-linha input:focus{border-color:var(--c-bus)}
+.chat-linha button{padding:0 16px;border-radius:12px;border:0;background:var(--hero);color:#fff;cursor:pointer;font-weight:600}
+.chat-linha button:disabled,.chat-linha input:disabled{opacity:.5;cursor:not-allowed}
+footer{max-width:1140px;margin:0 auto;padding:10px 20px 30px;color:var(--suave);font-size:.82rem}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div id="faixa-demo" class="demo oculto">Modo demonstração: os percursos são inventados, não os uses para viajar.</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="marca">🎓 Piaget AI</div>
+    <h1 id="saudacao">Olá.</h1>
+    <p id="destino">Vamos ver como chegar ao Instituto Piaget?</p>
+
+    <div class="abas" role="tablist" aria-label="O que queres fazer?">
+      <button type="button" data-cenario="piaget" class="ativo">Vou para o Piaget</button>
+      <button type="button" data-cenario="casa">Vou para casa</button>
+      <button type="button" data-cenario="outro">Outro sítio</button>
+    </div>
+
+    <div id="bloco-piaget">
+      <div class="frase">
+        <label for="de-piaget">Estou em</label>
+        <span class="campo"><input type="text" id="de-piaget" placeholder="uma morada ou paragem, ex.: Sete Rios" autocomplete="off" maxlength="300"></span>
+        <button type="button" class="btn-suave" id="btn-gps">📍 Usar onde estou</button>
+      </div>
+      <p class="estado-linha" id="estado-gps"></p>
+    </div>
+
+    <div id="bloco-casa" class="oculto">
+      <div class="frase"><span>Estou no Instituto Piaget e quero ir para casa.</span></div>
+      <p class="casa-linha"><span id="texto-casa">Ainda não me disseste onde moras.</span>
+        <button type="button" class="link oculto" id="btn-mudar-casa">mudar</button></p>
+      <div class="casa-edicao" id="edicao-casa">
+        <span class="campo"><input type="text" id="morada-casa" placeholder="A tua morada, ex.: Rua das Flores, Seixal" autocomplete="off" maxlength="300" aria-label="Morada de casa"></span>
+        <button type="button" class="btn-suave" id="btn-casa">Guardar</button>
+      </div>
+      <div id="msg-casa" role="status"></div>
+    </div>
+
+    <div id="bloco-outro" class="oculto">
+      <div class="frase">
+        <label for="de-outro">Vou de</label>
+        <span class="campo"><input type="text" id="de-outro" placeholder="origem, ex.: Cacilhas" autocomplete="off" maxlength="300"></span>
+        <label for="para-outro">para</label>
+        <span class="campo"><input type="text" id="para-outro" placeholder="destino, ex.: Costa da Caparica" autocomplete="off" maxlength="300"></span>
+      </div>
+    </div>
+
+    <div class="modos" id="modos" role="group" aria-label="Como queres ir?">
+      <label><input type="checkbox" value="tp" checked> 🚌 Transportes</label>
+      <label><input type="checkbox" value="carro" checked> 🚗 Carro</label>
+      <label><input type="checkbox" value="pe" checked> 🚶 A pé</label>
+      <label><input type="checkbox" value="bicicleta"> 🚲 Bicicleta</label>
+    </div>
+    <button type="button" class="btn-principal" id="btn-calcular">Ver como chegar</button>
+    <div id="msg-rotas" role="status"></div>
+  </div>
+</header>
+
+<main>
+  <section aria-label="Opções de percurso">
+    <div id="resultados">
+      <div class="vazio"><b>Para onde vamos?</b>Diz-me de onde sais e mostro-te as opções, da mais rápida às outras, com horas de chegada.</div>
+    </div>
+    <div id="avisos" class="avisos"></div>
+  </section>
+
+  <aside class="lado">
+    <div id="mapa" role="img" aria-label="Mapa do percurso escolhido"></div>
+    <section class="conversa" aria-label="Conversa com o assistente">
+      <h2>Tens dúvidas?</h2>
+      <p class="sub" id="chat-dica">Quando tiveres opções à vista, pergunta-me o que quiseres sobre elas. A primeira resposta pode demorar um pouco.</p>
+      <div class="sugestoes" id="sugestoes"></div>
+      <div id="chat-log" aria-live="polite"></div>
+      <div class="chat-linha">
+        <input type="text" id="chat-texto" placeholder="Ex.: dá para chegar antes das 9h?" autocomplete="off" maxlength="1000" disabled aria-label="A tua pergunta">
+        <button type="button" id="btn-chat" disabled>Enviar</button>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
+  · Rotas: OSRM · Transportes: Carris Metropolitana (dados abertos).
+  Os horários «previstos» não incluem atrasos em direto.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+"use strict";
+/* ---------- utilitários ---------- */
+const $ = (id) => document.getElementById(id);
+function h(tag, attrs, ...filhos) {            // só texto/DOM, nunca HTML em bruto (evita XSS)
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") el.className = v; else if (k === "text") el.textContent = v; else el.setAttribute(k, v);
+  }
+  for (const f of filhos.flat()) if (f != null) el.append(f.nodeType ? f : document.createTextNode(String(f)));
+  return el;
+}
+const ICONE_MODO = {a_pe:"🚶", carro:"🚗", bicicleta:"🚲", transporte_publico:"🚌"};
+const NOME_MODO = {a_pe:"A pé", carro:"De carro", bicicleta:"De bicicleta", transporte_publico:"Transportes públicos"};
+const IR_DE = {a_pe:"ir a pé", carro:"ir de carro", bicicleta:"ir de bicicleta", transporte_publico:"ir de transportes públicos"};
+const QUALIDADE = {   // [texto, é em direto?]
+  estimativa:["estimativa aproximada", false], calculado:["sem trânsito em direto", false],
+  planeado:["horário previsto, sem atrasos em direto", false], transito_atual:["com o trânsito de agora", true],
+  tempo_real_tp:["com tempo real", true]};
+const fmtHora = new Intl.DateTimeFormat("pt-PT", {hour:"2-digit", minute:"2-digit", timeZone:"Europe/Lisbon"});
+const hora = (iso) => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? fmtHora.format(d) : "--:--"; };
+function minutos(s) { const m = Math.max(1, Math.round(s / 60)); if (m < 60) return `${m} min`;
+  const r = m % 60; return r ? `${Math.floor(m / 60)} h ${r} min` : `${Math.floor(m / 60)} h`; }
+const metros = (m) => m == null ? "" : m >= 1000 ? `${(m/1000).toFixed(1).replace(".", ",")} km` : `${Math.round(m)} m`;
+const euros = (v) => `${v.toFixed(2).replace(".", ",")} €`;
+// As indicações vêm no tratamento formal («Vire…»); aqui passam para «tu».
+const TU = {Vire:"Vira", Continue:"Continua", Inicie:"Começa", Siga:"Segue", Caminhe:"Caminha", Entre:"Entra", Saia:"Sai",
+            Mantenha:"Mantém", Atravesse:"Atravessa", Pegue:"Pega", Rode:"Roda", Chegue:"Chega", Dobre:"Dobra", Passe:"Passa", Suba:"Sobe", Desça:"Desce"};
+const paraTu = (t) => (t || "").replace(/^\p{L}+/u, (w) => TU[w] || w);
+
+async function api(caminho, corpo) {
+  const opcoes = corpo === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corpo)};
+  let r;
+  try { r = await fetch(caminho, opcoes); } catch { throw new Error("Perdi a ligação ao programa. Confirma que o Terminal ainda está aberto."); }
+  let dados = {};
+  try { dados = await r.json(); } catch { /* resposta sem JSON */ }
+  if (!r.ok) throw new Error(dados.erro || `Algo correu mal (erro ${r.status}).`);
+  return dados;
+}
+function mostrar(id, tipo, texto) {
+  const el = $(id); el.replaceChildren();
+  if (texto) el.append(h("div", {class:`msg ${tipo}`, text:texto}));
+}
+
+/* ---------- saudação ---------- */
+(function saudar() {
+  const hh = +new Intl.DateTimeFormat("pt-PT", {hour:"numeric", hourCycle:"h23", timeZone:"Europe/Lisbon"}).format(new Date());
+  $("saudacao").textContent = hh < 6 ? "Boa noite." : hh < 13 ? "Bom dia." : hh < 20 ? "Boa tarde." : "Boa noite.";
+})();
+
+/* ---------- estado ---------- */
+const estado = {cenario:"piaget", gps:null, resultado:null, selecionado:null, recomendado:null, casa:null, destinoPiaget:"Instituto Piaget"};
+const TEXTO_BOTAO = {piaget:"Ver como chegar", casa:"Ver como voltar", outro:"Ver como ir"};
+
+/* ---------- separadores e formulário ---------- */
+document.querySelectorAll(".abas button").forEach((b) => b.addEventListener("click", () => {
+  estado.cenario = b.dataset.cenario;
+  document.querySelectorAll(".abas button").forEach((x) => x.classList.toggle("ativo", x === b));
+  for (const c of ["piaget", "casa", "outro"]) $(`bloco-${c}`).classList.toggle("oculto", c !== estado.cenario);
+  $("btn-calcular").textContent = TEXTO_BOTAO[estado.cenario];
+  mostrar("msg-rotas", "", "");
+}));
+function modosEscolhidos() { return [...document.querySelectorAll("#modos input:checked")].map((i) => i.value); }
+
+$("btn-gps").addEventListener("click", () => {
+  const info = $("estado-gps");
+  if (!navigator.geolocation) { info.textContent = "Este navegador não sabe dizer onde estás. Escreve a morada."; return; }
+  info.textContent = "A ver onde estás… o navegador vai pedir-te autorização.";
+  navigator.geolocation.getCurrentPosition(
+    (p) => { estado.gps = {lat:p.coords.latitude, lon:p.coords.longitude}; $("de-piaget").value = "";
+             info.textContent = `📍 Já sei onde estás (precisão de cerca de ${Math.max(1, Math.round(p.coords.accuracy))} m).`; },
+    (e) => { estado.gps = null;
+             info.textContent = e.code === 1 ? "Sem autorização para ver a tua localização. Sem problema, escreve a morada." : "Não consegui saber onde estás. Escreve a morada."; },
+    {enableHighAccuracy:true, timeout:15000, maximumAge:30000});
+});
+$("de-piaget").addEventListener("input", () => { if ($("de-piaget").value.trim()) { estado.gps = null; $("estado-gps").textContent = ""; } });
+for (const id of ["de-piaget", "de-outro", "para-outro"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") calcular(); });
+
+/* ---------- calcular ---------- */
+function esqueletos() { $("resultados").replaceChildren(...[0, 1, 2].map(() => h("div", {class:"esqueleto"}))); $("avisos").replaceChildren(); }
+
+async function calcular() {
+  if ($("btn-calcular").disabled) return;
+  const corpo = {cenario:estado.cenario, modos:modosEscolhidos()};
+  if (!corpo.modos.length) return mostrar("msg-rotas", "erro", "Escolhe pelo menos uma forma de viajar.");
+  if (estado.cenario === "piaget") {
+    const de = $("de-piaget").value.trim();
+    if (de) corpo.de = de; else if (estado.gps) Object.assign(corpo, estado.gps);
+    else return mostrar("msg-rotas", "erro", "Diz-me de onde sais: escreve uma morada ou carrega em «Usar onde estou».");
+  } else if (estado.cenario === "outro") {
+    corpo.de = $("de-outro").value.trim(); corpo.para = $("para-outro").value.trim();
+    if (!corpo.de || !corpo.para) return mostrar("msg-rotas", "erro", "Preciso da origem e do destino para fazer as contas.");
+  } else if (!estado.casa) {
+    $("morada-casa").focus();
+    return mostrar("msg-rotas", "erro", "Ainda não sei onde moras. Escreve a tua morada aqui em cima e carrega em «Guardar».");
+  }
+  $("btn-calcular").disabled = true;
+  mostrar("msg-rotas", "ok", "A procurar as melhores opções… pode demorar alguns segundos.");
+  esqueletos();
+  try {
+    const {resultado} = await api("/api/rotas", corpo);
+    definirResultado(resultado, null, true);
+    mostrar("msg-rotas", "", "");
+    if (window.matchMedia("(max-width: 959px)").matches) $("resultados").scrollIntoView({behavior:"smooth", block:"start"});
+    ativarChat(true);
+    $("chat-log").replaceChildren();
+  } catch (e) {
+    $("resultados").replaceChildren(h("div", {class:"vazio"}, h("b", {text:"Não deu desta vez."}), "Nada foi perdido, podes tentar outra vez."));
+    mostrar("msg-rotas", "erro", e.message);
+  } finally { $("btn-calcular").disabled = false; }
+}
+$("btn-calcular").addEventListener("click", calcular);
+
+/* ---------- casa ---------- */
+function atualizarCasa(casa) {
+  estado.casa = casa;
+  $("texto-casa").textContent = casa ? `A tua casa: ${casa.morada || casa.nome}` : "Ainda não me disseste onde moras.";
+  $("edicao-casa").classList.toggle("oculto", !!casa);
+  $("btn-mudar-casa").classList.toggle("oculto", !casa);
+}
+$("btn-mudar-casa").addEventListener("click", () => { $("edicao-casa").classList.remove("oculto"); $("morada-casa").focus(); });
+async function guardarCasa() {
+  const morada = $("morada-casa").value.trim();
+  if (!morada) return mostrar("msg-casa", "erro", "Escreve primeiro a morada.");
+  $("btn-casa").disabled = true;
+  try {
+    const {casa} = await api("/api/casa", {morada});
+    atualizarCasa(casa); $("morada-casa").value = "";
+    mostrar("msg-casa", "ok", `Pronto, guardei: ${casa.morada || casa.nome}.`);
+  } catch (e) { mostrar("msg-casa", "erro", e.message); }
+  finally { $("btn-casa").disabled = false; }
+}
+$("btn-casa").addEventListener("click", guardarCasa);
+$("morada-casa").addEventListener("keydown", (e) => { if (e.key === "Enter") guardarCasa(); });
+
+/* ---------- resultados ---------- */
+function definirResultado(res, recomendadoId, animar) {
+  estado.resultado = res; estado.recomendado = recomendadoId;
+  const ids = res.percursos.map((p) => p.id);
+  if (!ids.includes(estado.selecionado)) estado.selecionado = ids[0] || null;
+  if (recomendadoId && ids.includes(recomendadoId)) estado.selecionado = recomendadoId;
+  const o = res.pedido.origem, d = res.pedido.destino;
+  const daOrigem = o.nome === "A minha localização" ? "da tua localização" : `de ${o.nome}`;
+  $("destino").textContent = `Percursos ${daOrigem} até ${d.nome}.`;
+  desenharResultados(animar); desenharMapa();
+}
+
+function textoPasso(s) {
+  const dur = minutos(s.duracao_s);
+  if (s.linha) {
+    const l1 = `Apanha o ${s.linha}${s.destino_linha ? ", direção " + s.destino_linha : ""}`;
+    let l2 = `${s.paragem_origem || "paragem"} às ${hora(s.hora_partida)} → ${s.paragem_destino || "destino"} às ${hora(s.hora_chegada)}`;
+    if (s.n_paragens) l2 += ` · ${s.n_paragens} paragens`;
+    if (s.tempo_real && s.tempo_real.atraso_s != null) {
+      const a = Math.round(s.tempo_real.atraso_s / 60);
+      l2 += a === 0 ? " · em direto: a horas" : a > 0 ? ` · em direto: ${a} min de atraso` : ` · em direto: ${-a} min adiantado`;
+    }
+    return [l1, l2, dur];
+  }
+  const ins = (s.instrucao || "").trim();
+  if (s.modo === "a_pe") {
+    const ate = ins.match(/^a p[ée] at[ée]\s+(.*)$/i);
+    if (ate) return [`Caminha até ${ate[1]}`, s.estimativa ? "tempo estimado" : "", dur];
+    return [ins ? paraTu(ins) : "Caminha", s.estimativa ? "tempo estimado" : "", dur];
+  }
+  return [ins ? paraTu(ins) : (s.modo === "carro" ? "Conduz" : "Segue"), "", dur];
+}
+
+function cartaoPercurso(p) {
+  const [rotulo, vivo] = QUALIDADE[p.qualidade_dados] || [p.qualidade_dados, false];
+  const selos = [h("span", {class:`selo${vivo ? " vivo" : ""}`, text:rotulo})];
+  if (p.id === estado.recomendado) selos.unshift(h("span", {class:"selo rec", text:"⭐ a minha sugestão"}));
+  if (p.modo === "transporte_publico")
+    selos.push(h("span", {class:"selo", text: p.n_transbordos === 0 ? "sem transbordos" : p.n_transbordos === 1 ? "1 transbordo" : `${p.n_transbordos} transbordos`}));
+  selos.push(h("span", {class:"selo", text: p.preco_eur != null ? euros(p.preco_eur) : "preço não disponível"}));
+  if (p.custo_estimado_eur != null) selos.push(h("span", {class:"selo", text:`combustível ≈ ${euros(p.custo_estimado_eur)}`}));
+  if (p.atraso_transito_s != null && p.atraso_transito_s > 60) selos.push(h("span", {class:"selo", text:`+${Math.round(p.atraso_transito_s / 60)} min de trânsito`}));
+
+  const lista = p.passos.filter((s) => s.duracao_s >= 30 || s.linha).map((s) => {
+    const [t1, t2, dur] = textoPasso(s);
+    return h("li", {class:`m-${s.modo}`},
+      h("div", {class:"passo-t"}, h("span", {text:t1}), h("span", {text:dur})),
+      t2 ? h("div", {class:"passo-s", text:t2}) : null);
+  });
+  const LIMITE = 4;
+  const passos = lista.length > LIMITE
+    ? h("details", {}, h("summary", {text:`Ver as ${lista.length} indicações`}), h("ul", {class:"passos"}, lista))
+    : h("ul", {class:"passos"}, lista);
+
+  const min = Math.max(1, Math.round(p.duracao_s / 60));
+  const duracao = min < 60 ? [h("span", {class:"num", text:String(min)}), h("span", {class:"un", text:"min"})]
+                           : [h("span", {class:"num longo", text:minutos(p.duracao_s)})];
+  return h("div", {class:`percurso${p.id === estado.selecionado ? " sel" : ""}`, "data-id":p.id, tabindex:"0", role:"button",
+                   "aria-label":`${NOME_MODO[p.modo] || p.modo}, ${minutos(p.duracao_s)}`},
+    h("div", {class:"dur"}, h("span", {class:"ico", text:ICONE_MODO[p.modo] || "•"}), duracao),
+    h("div", {},
+      h("div", {class:"cab"}, h("b", {text:NOME_MODO[p.modo] || p.modo}),
+        h("span", {class:"sub", text:`sais às ${hora(p.hora_partida)}, chegas às ${hora(p.hora_chegada)}${p.distancia_m != null ? " · " + metros(p.distancia_m) : ""}`})),
+      h("div", {class:"selos"}, selos),
+      passos,
+      p.alertas.map((a) => h("div", {class:"alerta", text:`⚠️ ${a.titulo}`})),
+      p.notas.length ? h("details", {}, h("summary", {text:p.notas.length === 1 ? "Mais uma informação" : `Mais ${p.notas.length} informações`}),
+                         p.notas.map((n) => h("div", {class:"nota", text:n}))) : null));
+}
+
+function desenharResultados(animar) {
+  const res = estado.resultado, caixa = $("resultados");
+  caixa.replaceChildren();
+  if (!res.percursos.length) {
+    caixa.append(h("div", {class:"vazio"}, h("b", {text:"Não encontrei nenhum percurso."}),
+      "Experimenta ligar mais formas de viajar ou confirma se a morada está bem escrita."));
+  } else {
+    const rapido = [...res.percursos].sort((a, b) => a.duracao_s - b.duracao_s)[0];
+    const frase = res.percursos.length === 1 ? `Só encontrei uma opção: ${IR_DE[rapido.modo]}, ${minutos(rapido.duracao_s)}.`
+                                              : `O mais rápido é ${IR_DE[rapido.modo]}: ${minutos(rapido.duracao_s)}.`;
+    caixa.append(h("div", {class:"resumo"}, h("p", {class:"resumo-t", text:frase}),
+                   h("p", {class:"sub", text:`Se saíres agora, chegas por volta das ${hora(rapido.hora_chegada)}.`})));
+    const lista = h("div", {class:animar ? "novo" : ""});
+    for (const p of res.percursos) {
+      const el = cartaoPercurso(p);
+      const escolher = () => { estado.selecionado = p.id; desenharResultados(false); desenharMapa(); };
+      el.addEventListener("click", (ev) => { if (!ev.target.closest("summary")) escolher(); });
+      el.addEventListener("keydown", (ev) => { if (ev.target === el && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); escolher(); } });
+      lista.append(el);
+    }
+    caixa.append(lista);
+  }
+  const av = $("avisos"); av.replaceChildren();
+  for (const a of res.avisos) av.append(h("div", {class:"msg aviso", text:a}));
+}
+
+/* ---------- mapa ---------- */
+function decodificar(str) {                       // «encoded polyline» de precisão 5
+  const pts = []; let i = 0, lat = 0, lon = 0;
+  while (i < str.length) {
+    for (const eixo of [0, 1]) {
+      let b, s = 0, r = 0;
+      do { if (i >= str.length) return pts; b = str.charCodeAt(i++) - 63; r |= (b & 31) << s; s += 5; } while (b >= 32);
+      const delta = (r & 1) ? ~(r >> 1) : (r >> 1);
+      if (eixo === 0) lat += delta; else lon += delta;
+    }
+    pts.push([lat / 1e5, lon / 1e5]);
+  }
+  return pts;
+}
+function tracado(p) {                             // lista de segmentos [{pontos, modo}]
+  const segs = [];
+  for (const s of p.passos) {
+    let pts = s.polilinha ? decodificar(s.polilinha) : [];
+    if (!pts.length && s.coord_origem && s.coord_destino) pts = [[s.coord_origem.lat, s.coord_origem.lon], [s.coord_destino.lat, s.coord_destino.lon]];
+    if (pts.length) segs.push({pontos:pts, modo:s.modo});
+  }
+  if (!segs.length && p.polilinha) segs.push({pontos:decodificar(p.polilinha), modo:p.modo});
+  if (!segs.length) segs.push({pontos:[[p.origem.lat, p.origem.lon], [p.destino.lat, p.destino.lon]], modo:p.modo});
+  return segs;
+}
+const COR = {a_pe:"#2f8f5b", carro:"#d1432f", bicicleta:"#7a4fc4", autocarro:"#1b6fa8", comboio:"#d9701c",
+             metro:"#d9701c", eletrico_ligeiro:"#d9701c", barco:"#13859a", outro_tp:"#1b6fa8", transporte_publico:"#1b6fa8"};
+let mapaLeaflet = null, camadaLeaflet = null;
+
+function desenharMapa() {
+  const res = estado.resultado;
+  const p = res && res.percursos.find((x) => x.id === estado.selecionado);
+  if (!p) { if (!window.L) $("mapa").replaceChildren(); return; }
+  const segs = tracado(p);
+  if (window.L) return desenharLeaflet(segs, p);
+  desenharSVG(segs, p);
+}
+function desenharLeaflet(segs, p) {
+  const alvo = $("mapa");
+  if (!mapaLeaflet) {
+    alvo.replaceChildren();
+    mapaLeaflet = L.map(alvo);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap contributors"}).addTo(mapaLeaflet);
+    camadaLeaflet = L.layerGroup().addTo(mapaLeaflet);
+  }
+  camadaLeaflet.clearLayers();
+  const todos = [];
+  for (const s of segs) {
+    L.polyline(s.pontos, {color:"#fff", weight:9, opacity:.9}).addTo(camadaLeaflet);
+    L.polyline(s.pontos, {color:COR[s.modo] || "#1b6fa8", weight:5, opacity:.95, dashArray: s.modo === "a_pe" ? "2 8" : null}).addTo(camadaLeaflet);
+    todos.push(...s.pontos);
+  }
+  L.circleMarker([p.origem.lat, p.origem.lon], {radius:8, color:"#fff", weight:3, fillColor:"#2f8f5b", fillOpacity:1}).bindTooltip("Daqui").addTo(camadaLeaflet);
+  L.circleMarker([p.destino.lat, p.destino.lon], {radius:8, color:"#fff", weight:3, fillColor:"#d1432f", fillOpacity:1}).bindTooltip("Até aqui").addTo(camadaLeaflet);
+  mapaLeaflet.invalidateSize();
+  mapaLeaflet.fitBounds(L.latLngBounds(todos), {padding:[28, 28]});
+}
+function desenharSVG(segs, p) {                   // alternativa sem mapa de fundo (sem Leaflet/internet)
+  const NS = "http://www.w3.org/2000/svg", W = 600, H = 320, M = 36;
+  const todos = segs.flatMap((s) => s.pontos);
+  const lat0 = Math.min(...todos.map((q) => q[0])), lat1 = Math.max(...todos.map((q) => q[0]));
+  const lon0 = Math.min(...todos.map((q) => q[1])), lon1 = Math.max(...todos.map((q) => q[1]));
+  const k = Math.cos(((lat0 + lat1) / 2) * Math.PI / 180);
+  const dx = Math.max((lon1 - lon0) * k, 1e-6), dy = Math.max(lat1 - lat0, 1e-6);
+  const esc = Math.min((W - 2 * M) / dx, (H - 2 * M) / dy);
+  const X = (lon) => M + ((lon - lon0) * k) * esc + ((W - 2 * M) - dx * esc) / 2;
+  const Y = (lat) => H - M - (lat - lat0) * esc - ((H - 2 * M) - dy * esc) / 2;
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  const el = (nome, attrs) => { const e = document.createElementNS(NS, nome); for (const [a, v] of Object.entries(attrs)) e.setAttribute(a, v); return e; };
+  const pts = (s) => s.pontos.map((q) => `${X(q[1]).toFixed(1)},${Y(q[0]).toFixed(1)}`).join(" ");
+  for (const s of segs) svg.append(el("polyline", {points:pts(s), fill:"none", stroke:"#fff", "stroke-width":10, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:.9}));
+  for (const s of segs) svg.append(el("polyline", {points:pts(s), fill:"none", stroke:COR[s.modo] || "#1b6fa8", "stroke-width":5,
+    "stroke-linecap":"round", "stroke-linejoin":"round", "stroke-dasharray": s.modo === "a_pe" ? "1 9" : "none"}));
+  const marca = (q, cor, texto, dy) => {
+    svg.append(el("circle", {cx:X(q[1]), cy:Y(q[0]), r:9, fill:cor, stroke:"#fff", "stroke-width":3}));
+    const t = el("text", {x:X(q[1]), y:Y(q[0]) + dy, "text-anchor":"middle", "font-size":14, "font-weight":600, fill:"currentColor"}); t.textContent = texto; svg.append(t);
+  };
+  marca([p.origem.lat, p.origem.lon], "#2f8f5b", "Daqui", 28);
+  marca([p.destino.lat, p.destino.lon], "#d1432f", "Até aqui", -16);
+  const nota = el("text", {x:W - 10, y:H - 10, "text-anchor":"end", "font-size":11, fill:"currentColor", opacity:.55});
+  nota.textContent = "Esquema do trajeto (o mapa com ruas precisa de internet)"; svg.append(nota);
+  $("mapa").replaceChildren(svg);
+}
+
+/* ---------- conversa ---------- */
+const SUGESTOES = ["Qual é o mais rápido?", "E o mais barato?", "Qual tem menos mudanças?", "Há algum atraso ou alerta?"];
+function ativarChat(sim) {
+  $("chat-texto").disabled = !sim; $("btn-chat").disabled = !sim;
+  $("chat-dica").classList.toggle("oculto", sim);
+  $("sugestoes").replaceChildren(...(sim ? SUGESTOES.map((s) => {
+    const b = h("button", {type:"button", text:s}); b.addEventListener("click", () => enviarChat(s)); return b;
+  }) : []));
+}
+function bolha(tipo, texto, extra) {
+  const log = $("chat-log");
+  const el = h("div", {class:`bolha ${tipo}`, text:texto});
+  if (extra) el.append(h("span", {class:"sub", text:extra}));
+  log.append(el); log.scrollTop = log.scrollHeight;
+  return el;
+}
+let aEnviar = false;
+async function enviarChat(texto) {
+  texto = (texto ?? $("chat-texto").value).trim();
+  if (!texto || aEnviar) return;
+  aEnviar = true; $("chat-texto").value = ""; $("btn-chat").disabled = true;
+  bolha("eu", texto);
+  const espera = bolha("ia", "A ver isso… (a primeira resposta pode demorar um bocadinho)");
+  try {
+    const {resposta} = await api("/api/chat", {texto});
+    espera.remove();
+    bolha("ia", resposta.texto, resposta.aviso ? `⚠️ ${resposta.aviso}` : (resposta.origem === "ollama" ? "resposta da IA, a correr no teu computador" : "resposta automática, sem IA"));
+    if (resposta.resultado_atualizado) definirResultado(resposta.resultado_atualizado, resposta.percurso_recomendado_id, false);
+    else if (resposta.percurso_recomendado_id) { estado.recomendado = resposta.percurso_recomendado_id; estado.selecionado = resposta.percurso_recomendado_id; desenharResultados(false); desenharMapa(); }
+  } catch (e) { espera.remove(); bolha("ia", `Não consegui responder: ${e.message}`); }
+  finally { aEnviar = false; $("btn-chat").disabled = false; $("chat-texto").focus(); }
+}
+$("btn-chat").addEventListener("click", () => enviarChat());
+$("chat-texto").addEventListener("keydown", (e) => { if (e.key === "Enter") enviarChat(); });
+
+/* ---------- arranque ---------- */
+(async function iniciar() {
+  try {
+    const e = await api("/api/estado");
+    atualizarCasa(e.casa);
+    estado.destinoPiaget = e.piaget.nome;
+    $("destino").textContent = `Vamos ver como chegar a ${e.piaget.nome}?`;
+    if (e.demo) $("faixa-demo").classList.remove("oculto");
+  } catch (err) { mostrar("msg-rotas", "erro", err.message); }
+})();
+</script>
+</body>
+</html>

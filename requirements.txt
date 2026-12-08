@@ -1,0 +1,7 @@
+requests>=2.31
+python-dotenv>=1.0
+flask>=3.0          # interface web (python main.py web)
+# Só para testes:
+pytest>=8.0
+tzdata>=2024.1
+gunicorn>=22.0

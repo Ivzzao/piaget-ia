@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: piaget-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 180
+    healthCheckPath: /api/saude
+    autoDeploy: true

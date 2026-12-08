@@ -1,0 +1,7 @@
+.env
+.cache/
+.dados_utilizador.json
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
